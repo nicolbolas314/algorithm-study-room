@@ -1006,7 +1006,7 @@ try{S=JSON.parse(localStorage.getItem(key))||{}}catch{}
 S.labs??={}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch{}}
 const tag=i=>(i>=baseStart?'F':'P')+String((i>=baseStart?i-baseStart:i)+1).padStart(2,'0')
-const parseRoute=()=>{let r=location.hash.match(/^#r([1-7])$/i);if(r)return reviewId(r[1]);let c=location.hash.match(/^#c([1-7])$/i);if(c)return chapterId(c[1]);let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
+const parseRoute=()=>{if(location.hash==='#final')return finalId;let r=location.hash.match(/^#r([1-7])$/i);if(r)return reviewId(r[1]);let c=location.hash.match(/^#c([1-7])$/i);if(c)return chapterId(c[1]);let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
  let x=Number(m[2])-1,isF=m[1].toLowerCase()==='f'
  return x>=0&&x<(isF?basics.length:baseStart)?(isF?baseStart:0)+x:-1}
 const introductions=[
@@ -1114,8 +1114,61 @@ function renderReview(c){
  <a href="#c${c}">← 回看本章总览</a></section>`
 }
 const reviewId=c=>chapterId(c)+chapters.length
-const order=chapters.flatMap((_,j)=>[chapterId(j+1),...byChapter(j+1),reviewId(j+1)])
-const pageName=i=>lessons[i]?.title||chapters[(i-lessons.length)%chapters.length]+(i>=reviewId(1)?'总结':'总览')
+const finalId=reviewId(chapters.length)+1
+function renderFinal(){
+ const methods=chapters.slice(2)
+ const rows=[
+ ['把问题拆小，分别求解，再合并。','子问题相对独立，能直接处理最小规模。','归并排序 Θ(n log n)。画拆分和归并层次，写 T(n)=2T(n/2)+Θ(n)。'],
+ ['按规则做一次局部选择，选定后不撤销。','能证明该选择可包含在某个最优解中，剩余问题仍能最优求解。','分数背包排序 O(n log n)。列价值重量比，从高到低装。'],
+ ['保存子问题答案，比较不同选择。','子问题重叠，具备最优子结构，状态能概括后续所需信息。','0/1 背包 Θ(nC)。定义前 i 件、容量 c 的最优价值，再写边界和转移。'],
+ ['深度优先试探，不可行或无望时退回。','可逐步构造解，要求找一个、列出全部或求最优方案。','0/1 背包若逐结点线性算界，最坏 O(n·2ⁿ)。画取舍树，标明剪枝和退回位置。'],
+ ['保存待扩展结点，依据界限淘汰分支。','求最优值，能估计上下界。课上用优先队列挑选下一结点。','0/1 背包线性算界、二叉堆实现，最坏 O(n·2ⁿ)。列活结点表，优先取上界最大的结点。']
+ ]
+ const drills=[
+ ['铺设线路连接所有站点，要求总费用最低。把边按费用排序，依次加入不会成环的边。',1,'Kruskal 每次接受当前最轻的安全边。若题目改成从一站到各站的最短距离，且边权非负，可用 Dijkstra。','p9'],
+ ['给 4 个矩阵加括号，按区间从短到长计算最少标量乘法次数。',2,'不同断点会反复用到相同区间。记录区间最优代价，再比较所有断点。','p14'],
+ ['从起点出发访问每座城市一次再返回。每轮选路程下界最小的活结点。',4,'旅行商求最小值。若只求一个最优解，下界不小于已有完整回路长度时即可剪枝。','p20'],
+ ['将数组对半拆到只剩单个元素，再逐层合并两个有序段。',0,'两段可以独立排序，再把结果合并。这是归并排序。','p2'],
+ ['给顶点依次试色。某点已无颜色可用，就退回上一个点换色，列出所有合法方案。',3,'遇到冲突就撤销最近的决定，沿树深度优先遍历。要求全部方案时，找到一个解还得继续。','p17']
+ ]
+ document.title='期末总复习 · 五种算法设计方法'
+ $('chapter').innerHTML=`<div class="kicker">期末总复习　/　第 3–7 章</div><h1>五种算法设计方法怎么选？</h1>
+ <section class="review"><h2>先看题目要求你写出什么</h2>
+ <p>先圈出目标和限制，再看要求画树、填表，还是列出每轮选择。若题目只给了目标，有时多种方法都能做，还要比较规模和计算代价。</p>
+ <table><thead><tr><th>方法</th><th>基本思想</th><th>适用条件</th><th>典型时间复杂度与卷面写法</th></tr></thead><tbody>
+ ${rows.map((row,i)=>`<tr><th scope="row"><a href="#r${i+3}">${methods[i]} ↗</a></th>${row.map((v,j)=>`<td data-label="${['基本思想','适用条件','例题与写法'][j]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p class="notation">n 为元素或物品数，C 为整数容量。复杂度对应表中的具体算法和实现。点击方法名可打开章末对照表。</p></section>
+ <section class="checks"><h2>同一道背包题，改一个条件会怎样？</h2>
+ <p>容量 4，甲重 3、价值 6，乙重 4、价值 7。甲的单位价值更高，先拿甲一定划算吗？</p>
+ <div class="sample"><b>允许拆分 · 贪心法</b><p>先拿甲，再拿 1/4 件乙，得到 6 + 7/4 = 7.75。每份重量都能按比例交换，所以优先拿单位价值高的物品是安全的。</p></div>
+ <div class="sample"><b>必须整件拿 · 最优值变成 7</b><p>先拿甲只剩 1，放不下乙。单拿乙能得 7。下面三种写法都能求出这个答案，展开看各自的第一步。</p></div>
+ <details><summary>要求填表 → 动态规划</summary><p>前一行只考虑甲。现在不拿乙得 F(1,4)=6，拿乙得 7+F(1,0)=7。取较大值，F(2,4)=7。</p></details>
+ <details><summary>要求按深度优先画树 → 回溯法</summary><p>先取甲，再取乙会超重，剪掉。只取甲得到 6。退回根结点，改走不取甲的分支，取乙后更新为 7。</p></details>
+ <details><summary>要求列活结点表 → 分枝限界法</summary><p>按单位价值先处理甲。取甲分支允许拆分时上界为 7.75，不取甲分支上界为 7。若当前最好值为 6，先扩展取甲分支。若已找到单取乙的可行解 7，只求最优值时上界为 7 的分支即可剪掉。</p></details>
+ <p>分治法能把取与不取拆成两支，但背包中不同路径可能遇到相同的剩余容量和物品。把这些重复状态保存起来，就得到了动态规划的思路。</p></section>
+ <section class="checks"><h2>证明题从哪里下笔？</h2>
+ <details><summary>分治与动态规划 · 为什么小问题的答案能用？</summary><p>分治先证最小规模正确，再假设较小规模正确，证明合并后得到原问题答案。动态规划先说明状态含义和边界，再证明转移覆盖全部选择，并说明子方案若能改进，原方案也能改进。</p></details>
+ <details><summary>贪心法 · 为什么这一步选完不用反悔？</summary><p>取一个最优解。若它没用贪心选择，尝试把相应部分换成贪心选择，证明约束仍满足、目标不变差。再说明剩余问题可同样处理。</p></details>
+ <details><summary>回溯与分枝限界 · 怎样证明剪枝不漏解？</summary><p>先说明分支覆盖所有候选。约束剪枝要证明冲突无法靠后续选择消除。最优化剪枝要证明界限有效，例如最大化时，任何后代价值都不超过上界。若要列出全部并列最优方案，不能仅凭上界等于当前最好值就剪掉。</p></details></section>
+ <section class="checks"><h2>混合自测 · 这一步用了哪种方法？</h2>
+ ${drills.map(([q],i)=>`<div class="sample"><label for="mix${i}">${i+1}. ${q}</label><br><select id="mix${i}"><option value="">请选择方法</option>${methods.map((m,j)=>`<option value="${j}">${m}</option>`).join('')}</select><p role="status"></p></div>`).join('')}
+ <p id="mixScore" aria-live="polite"></p><button id="retryMix">重新练习</button></section>`
+ function tally(){
+  const n=drills.filter((d,i)=>$('mix'+i).value===String(d[1])).length
+  $('mixScore').textContent='当前答对 '+n+' / '+drills.length+'　·　单独自测，不计入课程进度'
+ }
+ drills.forEach(([,answer,why,id],i)=>{
+  const sel=$('mix'+i)
+  sel.onchange=()=>{
+   sel.nextElementSibling.innerHTML=sel.value===''?'':(+sel.value===answer?'答对了。':'这题用'+methods[answer]+'。')+why+` <a href="#${id}">回看演示 ↗</a>`
+   tally()
+  }
+ })
+ $('retryMix').onclick=()=>drills.forEach((_,i)=>{const s=$('mix'+i);s.value='';s.onchange()})
+ tally()
+}
+const order=chapters.flatMap((_,j)=>[chapterId(j+1),...byChapter(j+1),reviewId(j+1)]).concat(finalId)
+const pageName=i=>i===finalId?'期末总复习':lessons[i]?.title||chapters[(i-lessons.length)%chapters.length]+(i>=reviewId(1)?'总结':'总览')
 function renderIntro(c){
  const [question,idea,when,steps,example,answer,tip]=introductions[c-1]
  document.title='第 '+c+' 章 '+chapters[c-1]+' · 章节总览'
@@ -1129,6 +1182,7 @@ function renderIntro(c){
 
 
 function update(){
+ $('nav'+finalId).classList.toggle('active',p===finalId)
  let n=0
  lessons.forEach((l,i)=>{let b=$('nav'+i),ok=S.labs[i]?.passed;b.classList.toggle('active',i===p);b.querySelector('i').textContent=ok?'✓':'';n+=+!!ok})
  $('meter').style.width=100*n/lessons.length+'%';$('count').textContent=$('stats').textContent=`已通过 ${n} / ${lessons.length}`
@@ -1149,10 +1203,10 @@ function go(i){
  $('next').textContent=at===order.length-1?'回到第一章':(intro&&i<reviewId(1)?'开始学习 · ':'')+pageName(order[at+1])+' →'
  if(intro){
   const review=i>=reviewId(1),c=(i-lessons.length)%chapters.length+1
-  if(review)renderReview(c);else renderIntro(c)
+  if(i===finalId)renderFinal();else if(review)renderReview(c);else renderIntro(c)
   update();save()
   $('nav'+i).scrollIntoView({block:'nearest'});window.scrollTo(0,0)
-  history.replaceState(null,'',review?'#r'+c:'#c'+c);return
+  history.replaceState(null,'',i===finalId?'#final':review?'#r'+c:'#c'+c);return
  }
  const l=lessons[i],s=S.labs[i]??={}
  $('toReview').href='#r'+l.ch
@@ -1298,6 +1352,12 @@ route.forEach((i,idx)=>{
   $('jump').add(new Option('第 '+l.ch+' 章 · '+chapters[l.ch-1]+'总结',id))
  }
 })
+const finalButton=document.createElement('button')
+finalButton.id='nav'+finalId
+finalButton.innerHTML='<span>★</span>期末总复习'
+finalButton.onclick=()=>go(finalId)
+$('menu').append(finalButton)
+$('jump').add(new Option('期末总复习 · 五种方法对比',finalId))
 let init=parseRoute()
 go(order.includes(init)?init:order.includes(S.page)?S.page:order[0])
 
