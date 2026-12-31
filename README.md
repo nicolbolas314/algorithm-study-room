@@ -6,8 +6,15 @@
 
 - 点「编辑数据」调整例题。可用左右方向键或滑杆逐步阅读，空格播放。
 - 点「我来做」预测下一步，提交后检查。每课另有一题概念练习，侧栏记录答对的课数。
-- 讲义页码按单张幻灯片计。第 3、4 章一张 PDF 页含 6 张幻灯片。公开网页不包含受密码保护的课件，可在底部选择自己的本地 PDF 或配套完整版。文件在浏览器本地读取。
-- 浏览器本地保存练习进度，不要求登录。可将本仓库下载解压后打开 index.html 离线使用。
+- 展开每课的「课件原图」可直接翻页、放大，序号按原幻灯片计。浏览器只在本机保存学习记录。
+
+## 离线课堂与四合一讲义
+
+- [下载离线完整版 HTML](https://github.com/nicolbolas314/algorithm-study-room/raw/refs/heads/main/materials/offline.html) · 内置 20 个实验和 205 张对应课件图，保存后用 Edge 或 Chrome 打开。
+- [上册 PDF · 第 1–4 章](https://nicolbolas314.github.io/algorithm-study-room/materials/chapters-1-4.pdf) · 69 页
+- [下册 PDF · 第 5–7 章](https://nicolbolas314.github.io/algorithm-study-room/materials/chapters-5-7.pdf) · 36 页
+
+两份讲义均可直接打开。第 1、2 章收录于上册，交互演示从第 3 章开始。
 
 ## 连续推演
 

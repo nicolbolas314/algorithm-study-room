@@ -97,14 +97,15 @@ function quiz(){
 function pages(){
  let l=lessons[p],ids=l.ref.split(',').flatMap(s=>{let [a,b=a]=s.split('-').map(Number);return indices(b-a+1).map(i=>i+a)})
  slide=Math.min(slide,ids.length-1);S.labs[p].slide=slide;save()
- let n=ids[slide],img=images[l.ch+'-'+n],has=!!img
- $('sourceNote').textContent=`第 ${l.ch} 章 PDF 第 ${l.ch<5?Math.ceil(n/6):n} 页${l.ch<5?'，页内第 '+((n-1)%6+1)+' 张':''}。`+(has?'点击图片放大。':'公开版不附带受密码保护的讲义。可选择本章 PDF，或载入本地完整版。文件仅在当前页面读取。')
+ let n=ids[slide],img=images[l.ch+'-'+n],has=!!img||!pdfs[l.ch]
+ $('sourceNote').textContent=`第 ${l.ch} 章 · 第 ${n} 张。`+(has?'点击图片放大。':'正在查看本地分章 PDF。')
  $('importer').hidden=has
  $('pages').innerHTML=`<div class="row"><button id="less">←</button><select id="choose" aria-label="幻灯片">${ids.map((v,i)=>`<option value="${i}">第 ${v} 张</option>`).join('')}</select><button id="more">→</button></div>`
  $('choose').value=slide;$('choose').onchange=e=>{slide=+e.target.value;pages()}
  $('less').disabled=!slide;$('more').disabled=slide===ids.length-1
  $('less').onclick=()=>{slide--;pages()};$('more').onclick=()=>{slide++;pages()}
- if(has){let el=new Image();el.src='data:image/webp;base64,'+img;el.alt='课件第 '+n+' 张';el.onclick=()=>{$('large').src=el.src;$('zoom').showModal()};$('pages').append(el)}
+ if(has){let el=new Image();el.onerror=()=>{if(el.isConnected){$('sourceNote').textContent='图片加载失败，可打开下方讲义或载入本地文件。';$('importer').hidden=false}}
+ el.src=img?'data:image/webp;base64,'+img:`slides/${l.ch}-${n}.webp`;el.alt='课件第 '+n+' 张';el.onclick=()=>{$('large').src=el.src;$('zoom').showModal()};$('pages').append(el)}
  else if(pdfs[l.ch]){let frame=document.createElement('iframe');frame.src=pdfs[l.ch]+'#page='+(l.ch<5?Math.ceil(n/6):n);$('pages').append(frame)}
 }
 $('local').onchange=async e=>{
