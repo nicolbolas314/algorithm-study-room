@@ -1,8 +1,8 @@
 # 算法设计与分析 · 交互课堂
 
-[进入课堂](https://nicolbolas314.github.io/algorithm-study-room/) · [从快速排序开始](https://nicolbolas314.github.io/algorithm-study-room/#p3) · [矩阵乘法](https://nicolbolas314.github.io/algorithm-study-room/#p5)
+[从第一课开始](https://nicolbolas314.github.io/algorithm-study-room/#f1) · [主方法](https://nicolbolas314.github.io/algorithm-study-room/#f9) · [从快速排序开始](https://nicolbolas314.github.io/algorithm-study-room/#p3) · [矩阵乘法](https://nicolbolas314.github.io/algorithm-study-room/#p5)
 
-按分治、贪心、动态规划、回溯和分枝限界编排的 20 个独立实验。个人复习整理，章节顺序与分章讲义一致。页面着重演示算法如何运行、怎样在纸上计算。
+先用 11 节基础课讲算法、复杂度和分治入门，再进入按分治、贪心、动态规划、回溯和分枝限界编排的 20 个独立实验。个人复习整理，章节顺序与分章讲义一致。页面着重演示算法如何运行、怎样在纸上计算。
 
 - 点「编辑数据」调整例题。可用左右方向键或滑杆逐步阅读，空格播放。
 - 点「我来做」预测下一步，提交后检查。每课另有一题概念练习，侧栏记录答对的课数。
@@ -10,11 +10,11 @@
 
 ## 离线课堂与四合一讲义
 
-- [下载离线完整版 HTML](https://github.com/nicolbolas314/algorithm-study-room/raw/refs/heads/main/materials/offline.html) · 内置 20 个实验和 205 张对应课件图，保存后用 Edge 或 Chrome 打开。
+- [下载离线完整版 HTML](https://github.com/nicolbolas314/algorithm-study-room/raw/refs/heads/main/materials/offline.html) · 内置 31 节课和 307 张对应课件图，保存后用 Edge 或 Chrome 打开。
 - [上册 PDF · 第 1–4 章](https://nicolbolas314.github.io/algorithm-study-room/materials/chapters-1-4.pdf) · 69 页
 - [下册 PDF · 第 5–7 章](https://nicolbolas314.github.io/algorithm-study-room/materials/chapters-5-7.pdf) · 36 页
 
-两份讲义均可直接打开。第 1、2 章收录于上册，交互演示从第 3 章开始。
+两份讲义均可直接打开。新课使用 F 编号，原 P01–P20 链接保持不变。
 
 ## 连续推演
 
@@ -22,6 +22,9 @@
 
 ## 目录
 
+F01–03　算法的五个特征、问题建模、次品称量  
+F04–09　顺序查找、基本操作计数、渐近记号、增长率、递推式、主方法  
+F10–11　二分查找与分治框架、锦标赛求最大值  
 P01–05　最大最小元、归并、快排、第 k 小、Strassen  
 P06–11　分数背包、Dijkstra、Prim、Kruskal、删数、带时限作业  
 P12–15　0/1 背包、LCS、矩阵连乘、Johnson  

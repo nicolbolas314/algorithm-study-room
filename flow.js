@@ -195,6 +195,7 @@ function timeline(){
   if(!marks.length||marks.length>9)marks=[]
   if(marks.length&&marks[0][0]!==0)marks.unshift([0,'开始'])
  }
+ if(p>=baseStart&&F.length<=8)marks=F.slice(0,-1).map((f,i)=>[i,f.title]);
  if(!marks.length)marks=[[0,'开始']]
  marks.push([F.length-1,p===1?'看全图':'看结果'])
  for(const [idx,title] of marks){
