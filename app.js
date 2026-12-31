@@ -38,20 +38,60 @@ try{S=JSON.parse(localStorage.getItem(key))||{}}catch{}
 S.labs??={}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch{}}
 const tag=i=>(i>=baseStart?'F':'P')+String((i>=baseStart?i-baseStart:i)+1).padStart(2,'0')
-const parseRoute=()=>{let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
+const parseRoute=()=>{let c=location.hash.match(/^#c([1-7])$/i);if(c)return chapterId(c[1]);let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
  let x=Number(m[2])-1,isF=m[1].toLowerCase()==='f'
  return x>=0&&x<(isF?basics.length:baseStart)?(isF?baseStart:0)+x:-1}
-const first=route[0],lastLesson=route.at(-1)
+const introductions=[
+['怎样把一道题变成可以执行的步骤？','算法是一组明确、可行、能在有限步内结束的指令。题目告诉我们想得到什么，设计算法则要说明从哪些已知条件出发，每一步如何走到答案。','读题时先辨认输入和输出，再看要求是找到一个可行方案、列出全部方案，还是从中选出最优方案。目标不同，停止的时机也不同。','明确目标|把条件写成约束|写出步骤并检验','背包容量为 5，三件物品分别重 2、3、4，价值为 3、4、6。','用 1 表示取，0 表示不取。要找一个能装下的方案，001 就够了。要找最大价值，还得比较其他可行组合。110 重 5，价值 7，比单拿第三件好。','先看找最大值的步骤是否明确，再用背包练建模，最后用称量练习如何把判断写进伪代码。'],
+['怎样知道一个算法在数据变多后还快不快？','算法分析研究输入规模 n 增大时，运算次数和所需空间怎样增长。先选一种有代表性的基本操作，再数它执行了多少次。','循环可以逐层求和，递归要先写递推式。比较同一规模下的不同输入时，要分清最坏情况与平均情况，算平均值还要知道各种输入的概率。','确定规模和操作|列求和式或递推式|判断增长阶','在 8 个互不相同的数里顺序查找一个目标。','第一位命中只比 1 次，找不到要比 8 次。若保证成功且各位置等可能，平均比较 (1 + 2 + … + 8) / 8 = 4.5 次。换成 n 个数就是 (n + 1) / 2 次，仍为 Θ(n)。','先练计数，再用 O、Ω、Θ 描述增长速度。遇到递归，先学展开与替换，再用主方法快速判断。'],
+['分治法是什么？为什么拆开后反而好算？','分治法把大问题分成规模更小、形式相同的子问题。对子问题继续用同一方法，直到小到能直接求解，再把答案逐层合回去。','当子问题能独立求解、规模不断缩小，而且合并代价可控时，适合考虑分治。如果同一个子问题被反复计算，可以考虑第 5 章的动态规划。','分解成更小的问题|递归求解，遇到边界停止|合并子问题的答案','把 6、3、2、1 按从小到大排列。','先拆成 [6, 3] 和 [2, 1]，再拆到单个数。单个数天然有序，先合成 [3, 6] 和 [1, 2]。比较两段的段首，依次取走 1、2，接上 3、6。两段都有序，所以每次只看段首就够了。','分成两半不代表要算两次。二分查找只搜一边，求最大值要算两边。接着对照归并和快排，看主要工作发生在拆分时还是合并时。'],
+['每一步都选眼前最好的，最后一定最优吗？','贪心法按某个标准逐步做选择，每次确定一部分答案，之后不再撤销。关键是要证明这一步选完，仍然能得到一个全局最优解。','求最优解时，先检验贪心选择性质和最优子结构。常用交换法证明，试着把某个最优解的第一步换成贪心选择，看能否保持可行且结果不变差。','确定选择标准|选出可行的最优候选|缩小问题并重复','背包容量 4。甲重 3、价值 6，乙重 4、价值 7。','甲每单位价值 2，高于乙的 1.75。允许拆分时，先拿甲再拿四分之一件乙，价值 7.75。若只能拿整件，先拿甲就只能得到 6，单拿乙却有 7。能否拆分决定了这个选择是否可靠。','从分数背包开始，再对照 Dijkstra、Prim 和 Kruskal 各自在比较什么。最后看删数和作业调度如何证明一次选择是安全的。'],
+['动态规划为什么要先算一张表？','动态规划把一类小问题的答案记下来，让后面的问题直接使用。表里每个格子对应一个状态，状态转移方程说明如何从已知答案得到新答案。','当不同选择会反复遇到同一子问题，而且最优解可以由相应子问题的最优解构成时，适合用动态规划。状态必须保留会影响后续选择的信息。','定义状态和边界|列出选择，写转移式|按依赖填表，回推方案','仍用容量 4 的背包，甲重 3、价值 6，乙重 4、价值 7，每件最多取一次。','定义 F(i,c) 为只用前 i 件、容量为 c 时的最大价值。考虑乙，不拿就保留 F(1,4) = 6，拿就得到 7 + F(1,0) = 7。两者取大，F(2,4) = 7。两种选择都查上一行，避免重复拿乙。','背包按物品和容量填表，公共子序列按两个前缀填表，矩阵连乘按区间长度填表。章末的两机调度再看 Johnson 排序规则。'],
+['怎样系统地试遍方案，又少走冤枉路？','回溯法把选择过程画成状态空间树。从根开始沿一条分支往深处试，遇到冲突或不可能改进当前答案时，撤销最近的选择，回到上层试别的分支。','排列、组合、着色等问题能逐步构造方案，而且中途能判断部分方案是否还有希望，就适合回溯。求一个解可以找到就停，求全部解必须继续搜索。','按顺序试一个选择|检查约束或界限|深入搜索或撤销重试','在 4 × 4 棋盘上逐行放皇后，第一行先放在第 1 列。','第二行第 1 列同列，第 2 列同斜线，先试第 3 列。这时第三行四列都被攻击。退回第二行，撤销第 3 列，改试第 4 列。第一行的皇后仍然保留。','先用皇后和着色看冲突怎样剪枝，再看背包如何用价值上界排除可行但不可能更优的方案。'],
+['有很多分支还可以继续，应该先算哪一个？','分枝限界法把待扩展的结点保存在活结点表中。分枝产生新的候选，限界估计每个候选最多能有多好。本章用优先队列，先扩展最有希望的结点。','适合能算出有效界限的最优化问题。求最大值时优先看上界大的结点，求最小值时优先看下界小的结点。界限越紧，越容易提前排除分支。','生成子结点|计算界限并剪枝|从活结点表选下一项','背包已有一个价值为 15 的可行方案，三个待选结点的价值上界是 14、18、16。','上界 14 的分支即使达到极限也赢不了 15，可以剪掉。先展开上界 18 的结点。若找到价值 17 的可行方案，原来上界 16 的结点也能剪掉。注意，上界 18 并不保证能装出 18。','对照上一章，回溯沿当前分支深入，这里从全部活结点中挑选。先看背包怎样用上界，再看旅行商为什么反过来选最小下界。']
+]
+const chapterId=c=>lessons.length+Number(c)-1
+const byChapter=c=>route.filter(i=>Number(lessons[i].ch)===c)
+const order=chapters.flatMap((_,j)=>[chapterId(j+1),...byChapter(j+1)])
+const pageName=i=>lessons[i]?.title||chapters[i-lessons.length]+'总览'
+function renderIntro(c){
+ const [question,idea,when,steps,example,answer,tip]=introductions[c-1]
+ document.title='第 '+c+' 章 '+chapters[c-1]+' · 章节总览'
+ $('chapter').innerHTML=`<div class="kicker">第 ${c} 章　/　章节总览</div><h1>${chapters[c-1]}</h1>
+ <section><h2>${question}</h2><p>${idea}</p>
+ <ol>${steps.split('|').map(x=>'<li>'+x+'</li>').join('')}</ol>
+ <h3>${c===1?'怎样读题':c===2?'怎样选择分析方法':'什么问题适合用？'}</h3><p>${when}</p>
+ <div class="sample"><h3>用一个例子理解</h3><b>${example}</b><p>${answer}</p></div></section>
+ <section><h2>本章学习顺序</h2><p>${tip}</p><div class="paths">${byChapter(c).map(i=>'<a href="#'+tag(i).toLowerCase()+'">'+tag(i)+'　'+lessons[i].title+' →</a>').join('')}</div></section>`
+}
+
 
 function update(){
  let n=0
  lessons.forEach((l,i)=>{let b=$('nav'+i),ok=S.labs[i]?.passed;b.classList.toggle('active',i===p);b.querySelector('i').textContent=ok?'✓':'';n+=+!!ok})
  $('meter').style.width=100*n/lessons.length+'%';$('count').textContent=$('stats').textContent=`已通过 ${n} / ${lessons.length}`
- $('score').textContent=S.labs[p].passed?'已答对 ✓':'待完成'
+ chapters.forEach((_,j)=>$('nav'+chapterId(j+1)).classList.toggle('active',p===chapterId(j+1)))
+ if(lessons[p])$('score').textContent=S.labs[p].passed?'已答对 ✓':'待完成'
 }
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
 function go(i){
- stop();practice=false;p=i;S.page=i;let l=lessons[i],s=S.labs[i]??={},at=route.indexOf(i)
+ if(!order.includes(i))return
+ stop();practice=false;p=i;S.page=i
+ const at=order.indexOf(i),intro=!lessons[i]
+ $('jump').value=i
+ $('chapter').hidden=!intro
+ document.querySelectorAll('main>header, main>section').forEach(el=>el.hidden=intro)
+ $('prev').disabled=!at
+ $('prev').textContent=at?'← '+pageName(order[at-1]):'已是开头'
+ $('next').textContent=at===order.length-1?'回到第一章':(intro?'开始学习 · ':'')+pageName(order[at+1])+' →'
+ if(intro){
+  const c=i-lessons.length+1
+  renderIntro(c);update();save()
+  $('nav'+i).scrollIntoView({block:'nearest'});window.scrollTo(0,0)
+  history.replaceState(null,'','#c'+c);return
+ }
+ const l=lessons[i],s=S.labs[i]??={}
+ $('toChapter').href='#c'+l.ch;$('toChapter').textContent='← 第 '+l.ch+' 章总览'
  $('jump').value=i;document.title=tag(i)+' '+l.title+' · 算法课堂'
  $('record').parentElement.open=false;$('fileStatus').textContent='';$('title').innerHTML=l.title+'<span>'+l.en+'</span>'
  $('eyebrow').textContent=`${tag(i)}　·　第 ${route.indexOf(i)+1} / ${route.length} 课　 ·　第 ${l.ch} 章　${chapters[l.ch-1]}　 ·　PPT ${l.ref}`
@@ -59,8 +99,6 @@ function go(i){
  $('settings').open=false;$('book').open=false;$('pages').innerHTML='';$('input').value=s.data||l.data;$('tip').textContent=l.tip
  $('theory').innerHTML=`<p><strong>思路</strong>${l.idea}</p><p><strong>关键一步</strong>${l.rule}</p><div class="formula">${l.cost}</div><div class="refstep"><h3>默认例题 · 手算核对</h3><p>${worked[i]}</p></div><p><strong>卷面写法</strong>${l.exam}</p>`
  $('sceneHelp').textContent=l.help||['较小组、较大组各保留一个最终结果。','绿色为当前来源，橙色为本步输出，浅灰预览后续层。点任一数字回看它出现的步骤，「看全图」显示完整排序。','蓝色为当前区间　·　□ 空位　·　橙色 i / j 指针　·　绿色已归位','□ 空位　·　排名从 1 开始，下标从 0 开始。','M1 至 M7 从左到右排列。','填充长度表示重量占比，编号从 0 开始。','深色顶点已经确定，橙色是本轮关注的边。','绿色边已入树，橙色是当前考察的边。','绿色为已选边，橙色为当前考察的边。','原数组常驻上方，红色为已删位置，橙色为即将删除的数字。','每个时间槽只能安排一项任务。','橙色为当前格，绿色为依赖格。物品从第 1 件开始。','橙色为当前格，绿色为依赖格或回溯路径。','橙色为当前区间，绿色为两个子区间。','横条上的数字是任务编号，两台机器使用相同时间刻度。','按完整排列树的先序编号，列从 0 开始。','树上编号按尝试顺序，相邻同色时剪枝。','编号从 0 开始。树内上下界按 LB / UB 排列，显示到三位小数。','编号从 0 开始。树内 LB / UB 是可行下界和分数上界。','编号从 0 开始。∞ 表示不可用，LB 是当前回路长度下界。'][p]
- $('prev').textContent=at?'← '+lessons[route[at-1]].title:'已是第一课';$('prev').disabled=!at
- $('next').textContent=i!==lastLesson?lessons[route[at+1]].title+' →':'回到第一课'
  $('source').textContent=`课件原图　·　第 ${l.ch} 章，第 ${l.ref} 张`
  slide=s.slide||0;update();quiz();load(s.t||0)
  $('nav'+i).scrollIntoView({block:'nearest'})
@@ -173,20 +211,23 @@ $('task').onsubmit=e=>{
  if(ok){move(t+1);$('feedback').className='right';$('feedback').textContent='正确，已完成这一步。'}
  else{$('feedback').className='wrong';$('feedback').textContent='还差一点。'+lessons[p].rule+' 再试，或点「看这一步」核对计算。'}
 }
-$('clear').onclick=()=>{if(confirm('清空本机的演示数据与随堂记录？')){S={labs:{}};go(first)}}
-$('prev').onclick=()=>go(route[route.indexOf(p)-1]);$('next').onclick=()=>go(route[(route.indexOf(p)+1)%route.length])
-window.onhashchange=()=>{const n=parseRoute();if(lessons[n]&&p!==n)go(n)}
+$('clear').onclick=()=>{if(confirm('清空本机的演示数据与随堂记录？')){S={labs:{}};go(order[0])}}
+$('prev').onclick=()=>go(order[order.indexOf(p)-1]);$('next').onclick=()=>go(order[(order.indexOf(p)+1)%order.length])
+window.onhashchange=()=>{const n=parseRoute();if(order.includes(n)&&p!==n)go(n)}
 $('jump').onchange=e=>go(+e.target.value)
 document.onkeydown=e=>{
- if(/SELECT|TEXTAREA|INPUT/.test(e.target.tagName)||e.key===' '&&e.target.tagName==='BUTTON'||$('zoom').open)return
+ if(!lessons[p]||/SELECT|TEXTAREA|INPUT/.test(e.target.tagName)||e.key===' '&&e.target.tagName==='BUTTON'||$('zoom').open)return
  if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key===' ')toggle();else $(e.key==='ArrowLeft'?'back':'forward').click()}
 }
 route.forEach((i,idx)=>{
  let l=lessons[i]
- if(!idx||lessons[route[idx-1]].ch!==l.ch){let h=document.createElement('h3');h.textContent=`第 ${l.ch} 章　${chapters[l.ch-1]}`;$('menu').append(h)}
+ if(!idx||lessons[route[idx-1]].ch!==l.ch){let h=document.createElement('h3');h.textContent=`第 ${l.ch} 章　${chapters[l.ch-1]}`;$('menu').append(h)
+ const id=chapterId(l.ch),btn=document.createElement('button')
+ btn.id='nav'+id;btn.innerHTML='<span>◎</span>章节总览';btn.onclick=()=>go(id);$('menu').append(btn)
+ $('jump').add(new Option('第 '+l.ch+' 章 · '+chapters[l.ch-1]+'总览',id))}
  let b=document.createElement('button');b.id='nav'+i;b.innerHTML=`<span>${tag(i)}</span>${l.title}<i></i>`;b.onclick=()=>go(i);$('menu').append(b)
  $('jump').add(new Option(tag(i)+'  '+l.title,i))
 })
 let init=parseRoute()
-go(lessons[init]?init:lessons[S.page]?S.page:first)
+go(order.includes(init)?init:order.includes(S.page)?S.page:order[0])
 

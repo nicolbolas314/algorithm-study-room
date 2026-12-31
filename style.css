@@ -140,3 +140,17 @@ main{margin-left:265px;padding:36px clamp(20px,4.5vw,88px) 60px}main>*{max-width
 #guide #goal{font-size:15px;color:#13675c;font-weight:600}
 #guide #goal:before{content:"带着问题看　";font-weight:400}
 @media(max-width:600px){#guide{padding:9px 12px}#overview{font-size:15px}}
+
+main>[hidden]{display:none!important}
+#toChapter{display:inline-block;font-size:14px;margin-bottom:8px}
+#chapter h1{margin-bottom:20px}
+#chapter p{line-height:1.9;margin:6px 0 0}
+#chapter h3{font-size:17px;color:var(--accent)}
+#chapter ol{display:flex;gap:12px;list-style:none;padding:0;counter-reset:step;margin:20px 0}
+#chapter li{flex:1;background:#e5f4ef;border-radius:10px;padding:13px;color:#13574d;font-weight:600}
+#chapter li:before{counter-increment:step;content:'0' counter(step);margin-right:10px;color:var(--accent);font-size:13px}
+.sample{margin-top:20px;border-left:3px solid var(--accent);background:#f4f7fa;padding:14px 18px}
+.sample b{display:block;margin-top:5px}
+.paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.paths a{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
+@media(max-width:720px){#chapter ol{flex-direction:column;gap:5px}#chapter li{padding:8px}#chapter h2{font-size:19px}main footer{flex-wrap:wrap}}

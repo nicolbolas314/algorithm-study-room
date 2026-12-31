@@ -1,6 +1,6 @@
 # 算法设计与分析 · 交互课堂
 
-[从第一课开始](https://nicolbolas314.github.io/algorithm-study-room/#f1) · [主方法](https://nicolbolas314.github.io/algorithm-study-room/#f9) · [从快速排序开始](https://nicolbolas314.github.io/algorithm-study-room/#p3) · [矩阵乘法](https://nicolbolas314.github.io/algorithm-study-room/#p5)
+[从第一章开始](https://nicolbolas314.github.io/algorithm-study-room/#c1) · [主方法](https://nicolbolas314.github.io/algorithm-study-room/#f9) · [从快速排序开始](https://nicolbolas314.github.io/algorithm-study-room/#p3) · [矩阵乘法](https://nicolbolas314.github.io/algorithm-study-room/#p5)
 
 先用 11 节基础课讲算法、复杂度和分治入门，再进入按分治、贪心、动态规划、回溯和分枝限界编排的 20 个独立实验。个人复习整理，章节顺序与分章讲义一致。页面着重演示算法如何运行、怎样在纸上计算。
 
@@ -22,6 +22,10 @@
 [归并排序全图](https://nicolbolas314.github.io/algorithm-study-room/#p2) 先逐层拆分，再逐层归并。点击阶段或数字可回到对应步骤。练习模式隐藏后续结果。搜索树沿用固定的结点位置，点已出现的结点可回到生成时刻。其他课程的连续步骤列表可直接回看过程。
 
 ## 目录
+
+每章先读总览，了解基本思想、适用条件和例题，再选择具体算法。总览不计入 31 节练习进度。
+
+[分治法](https://nicolbolas314.github.io/algorithm-study-room/#c3) · [贪心法](https://nicolbolas314.github.io/algorithm-study-room/#c4) · [动态规划](https://nicolbolas314.github.io/algorithm-study-room/#c5) · [回溯法](https://nicolbolas314.github.io/algorithm-study-room/#c6) · [分枝限界法](https://nicolbolas314.github.io/algorithm-study-room/#c7)
 
 F01–03　算法的五个特征、问题建模、次品称量  
 F04–09　顺序查找、基本操作计数、渐近记号、增长率、递推式、主方法  
