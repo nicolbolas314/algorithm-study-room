@@ -20,7 +20,7 @@ function go(i){
  $('goal').textContent=l.why
  $('settings').open=false;$('book').open=false;$('pages').innerHTML='';$('input').value=s.data||l.data;$('tip').textContent=l.tip
  $('theory').innerHTML=`<p><strong>思路</strong>${l.idea}</p><p><strong>关键一步</strong>${l.rule}</p><div class="formula">${l.cost}</div><div class="refstep"><h3>默认例题 · 手算核对</h3><p>${worked[i]}</p></div><p><strong>卷面写法</strong>${l.exam}</p>`
- $('sceneHelp').textContent=['较小组、较大组各保留一个最终结果。','橙色为下一项或刚输出的元素。','□ 空位　·　橙色 i / j 指针　·　绿色已归位','□ 空位　·　排名从 1 开始，下标从 0 开始。','M1 至 M7 从左到右排列。','填充长度表示重量占比，编号从 0 开始。','深色顶点已经确定，橙色是本轮关注的边。','绿色边已入树，橙色是当前考察的边。','绿色为已选边，橙色为当前考察的边。','橙色为本轮要删的数字。','每个时间槽只能安排一项任务。','橙色为当前格，绿色为依赖格。物品从第 1 件开始。','橙色为当前格，绿色为依赖格或回溯路径。','橙色为当前区间，绿色为两个子区间。','横条上的数字是任务编号，两台机器使用相同时间刻度。','按完整排列树的先序编号，列从 0 开始。','树上编号按尝试顺序，相邻同色时剪枝。','编号从 0 开始。树内上下界按 LB / UB 排列，显示到三位小数。','编号从 0 开始。树内 LB / UB 是可行下界和分数上界。','编号从 0 开始。∞ 表示不可用，LB 是当前回路长度下界。'][p]
+ $('sceneHelp').textContent=['较小组、较大组各保留一个最终结果。','绿色为当前来源，橙色为本步输出，浅灰预览后续层。点任一数字回看它出现的步骤，「看全图」显示完整排序。','蓝色为当前区间　·　□ 空位　·　橙色 i / j 指针　·　绿色已归位','□ 空位　·　排名从 1 开始，下标从 0 开始。','M1 至 M7 从左到右排列。','填充长度表示重量占比，编号从 0 开始。','深色顶点已经确定，橙色是本轮关注的边。','绿色边已入树，橙色是当前考察的边。','绿色为已选边，橙色为当前考察的边。','原数组常驻上方，红色为已删位置，橙色为即将删除的数字。','每个时间槽只能安排一项任务。','橙色为当前格，绿色为依赖格。物品从第 1 件开始。','橙色为当前格，绿色为依赖格或回溯路径。','橙色为当前区间，绿色为两个子区间。','横条上的数字是任务编号，两台机器使用相同时间刻度。','按完整排列树的先序编号，列从 0 开始。','树上编号按尝试顺序，相邻同色时剪枝。','编号从 0 开始。树内上下界按 LB / UB 排列，显示到三位小数。','编号从 0 开始。树内 LB / UB 是可行下界和分数上界。','编号从 0 开始。∞ 表示不可用，LB 是当前回路长度下界。'][p]
  $('prev').textContent=i?'← '+lessons[i-1].title:'已是第一课';$('prev').disabled=!i
  $('next').textContent=i<19?lessons[i+1].title+' →':'回到第一课'
  $('source').textContent=`课件原图　·　第 ${l.ch} 章，第 ${l.ref} 张`
@@ -34,7 +34,7 @@ function load(at=0){
  try{
  let v=$('input').value.trim();check(v.length<=600)
  let frames=solve(p,v)
- F=frames;S.labs[p].data=v;$('summary').textContent='编辑数据　·　'+v.slice(0,75)+(v.length>75?'…':'')
+ F=frames;timeline();S.labs[p].data=v;$('summary').textContent='编辑数据　·　'+v.slice(0,75)+(v.length>75?'…':'')
  $('settings').open=false;$('err').textContent=''
  $('pos').max=F.length-1
  $('record').replaceChildren()
@@ -43,26 +43,15 @@ function load(at=0){
  }catch(e){$('settings').open=true;$('err').textContent=e.message}
 }
 function draw(i){
- const prior=t,old=[...$('scene').querySelectorAll('.cell b')].map(el=>[el.textContent,el.getBoundingClientRect()])
+ const prior=$('scene').frames===F?t:-5,old=[...$('scene').querySelectorAll('.cells:nth-of-type(4) .cell b')].map(el=>[el.textContent,el.getBoundingClientRect()])
  t=i;S.labs[p].t=t;save()
  let f=F[t],last=t===F.length-1
- $('scene').innerHTML=f.html;$('pos').value=t
+ paintFrame(f,prior);activeStage();traceSteps();$('pos').value=t
  if((p===2||p===3)&&t===prior+1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- let now=[...$('scene').querySelectorAll('.cell b')],x=old.findIndex(a=>a[0]==='□'),y=now.findIndex(b=>b.textContent==='□')
+ let now=[...$('scene').querySelectorAll('.cells:nth-of-type(4) .cell b')],x=old.findIndex(a=>a[0]==='□'),y=now.findIndex(b=>b.textContent==='□')
  if(x>=0&&y>=0&&x!==y&&old[y]&&now[x]){let a=old[y][1],b=now[x].getBoundingClientRect()
  now[x].animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',background:'#92e2ca'},{transform:'translateY(-12px)',offset:.82},{transform:'none'}],{duration:330,easing:'ease-out'})}
  }
- let svg=$('scene').querySelector('.tree')
- if(svg){
- let wrap=svg.parentElement
- if(svg.style.width.replace('px','')>400&&wrap.closest('.pair'))wrap.parentElement.style.flexBasis='100%'
- if(svg.getBoundingClientRect().width>wrap.clientWidth){
- let btn=document.createElement('button');btn.className='fit';btn.textContent='缩放查看整棵树'
- btn.onclick=()=>{let fit=svg.classList.toggle('packed');btn.textContent=fit?'恢复原尺寸':'缩放查看整棵树'}
- wrap.after(btn)
- }
- }
- $('scene').querySelectorAll('.wrap').forEach(w=>{let h=w.querySelector('.hot');if(h)w.scrollLeft=h.offsetLeft-w.offsetLeft-w.clientWidth/2;else if(w.querySelector('svg')){let n=w.querySelector('.now');if(n)w.scrollTop=n.getBoundingClientRect().top-w.getBoundingClientRect().top-w.clientHeight/2;w.scrollLeft=n?Math.max(0,n.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/2):0}})
  $('stepLabel').textContent=`${String(t+1).padStart(2,'0')} / ${F.length}`
  $('action').textContent=f.title;$('why').textContent=f.desc
  $('back').disabled=t===0;$('forward').disabled=last;$('play').disabled=practice
@@ -75,7 +64,8 @@ function draw(i){
  $('forward').disabled=last||!!next?.q;if(next?.q){
  const kind=p===9?'small':'b'
  const picks=[...$('scene').querySelectorAll('.cell '+kind)].filter(el=>/^-?\d+$/.test(el.textContent))
- if([0,1,2,3,9].includes(p)&&picks.some(el=>el.textContent===next.answer)&&!next.q.includes('第几')&&!next.q.includes('几次')){
+ if(p===1&&next.q.includes('段首'))$('ask').textContent+=' 点图中的段首数字作答。'
+ if([0,2,3,9].includes(p)&&picks.some(el=>el.textContent===next.answer)&&!next.q.includes('第几')&&!next.q.includes('几次')){
  $('ask').textContent+=' 可点上方数字作答。'
  picks.forEach(el=>{
  let cell=el.parentElement;cell.dataset.pick=el.textContent

@@ -5,7 +5,7 @@ function cells(a,hot=[],tags=[],done=[]){return `<div class="cells">${a.map((v,i
 function table(rows,hot=[],src=[]){return `<div class="wrap"><table>${rows.map((r,i)=>`<tr>${r.map((v,j)=>`<td class="${hot.includes(i+','+j)?'hot':src.includes(i+','+j)?'done':''}">${fmt(v??'·')}</td>`).join('')}</tr>`).join('')}</table></div>`}
 const note=s=>`<div class="legend">${s}</div>`,pair=(x,y)=>`<div class="pair"><div>${x}</div><div>${y}</div></div>`
 function solve(id,raw){
- let F=[],parts=raw.trim().split(/[;；\n]+/).map(s=>s.trim()),[a,b,c]=parts.map(nums),N=a.length
+ treeShots=[];let F=[],parts=raw.trim().split(/[;；\n]+/).map(s=>s.trim()),[a,b,c]=parts.map(nums),N=a.length
  const step=(title,desc,html,q='',answer='')=>F.push({title,desc,html,q,answer:String(fmt(answer))})
  const valid=(a,max=15,min=1,lo=1,hi=999)=>check(a?.length>=min&&a.length<=max&&a.every(x=>Number.isInteger(x)&&x>=lo&&x<=hi),`本组请填 ${min}–${max} 个整数，范围 ${lo} 到 ${hi}。`)
  const one=(b,l,h)=>{valid(b,1,1,l,h);return b[0]}
@@ -14,7 +14,8 @@ function solve(id,raw){
  valid(a,id==1?12:id?15:16,2,-999,999)
  if(!id){
  let l=[],h=[],cnt=0
- const view=(hot=[])=>cells(a,hot)+pair(note('较小组')+cells(l),note('较大组')+cells(h))+note(`已比较 ${cnt} 次`)
+ const line=arr=>cells(indices(Math.ceil(N/2)).map(i=>arr[i]??"·"))
+ const view=(hot=[])=>cells(a,hot)+pair(note('较小组')+line(l),note('较大组')+line(h))+note(`已比较 ${cnt} 次`)
  step('先两两配对','橙色标出本轮的参与者。每次比较同时确定一大一小。',view())
  for(let i=0;i<N;i+=2){
  let x=a[i],y=a[i+1]??x;l.push(Math.min(x,y));h.push(Math.max(x,y));cnt+=+(i+1<N)
@@ -24,25 +25,13 @@ function solve(id,raw){
  step(arr==l?'保留较小值':'保留较大值',`比较 ${x} 与 ${y}，留下 ${v}。`,view(),`${x} 与 ${y} 谁留在${arr==l?'较小':'较大'}组？`,v)}
  step('得到两个极值',`最小值 ${l[0]}，最大值 ${h[0]}，共比较 ${cnt} 次。`,view(),'总共比较几次？',cnt)
  }else if(id===1){
- let count=0
- function merge(i,j){
- if(i===j)return
- let m=(i+j)>>1,range=indices(j-i+1).map(k=>k+i)
- step(`拆开区间 [${i}, ${j}]`,`从下标 ${m} 后切开，先排左段，再排右段。`,cells(a,range)+pair(note('左段')+cells(a.slice(i,m+1)),note('右段')+cells(a.slice(m+1,j+1))))
- merge(i,m);merge(m+1,j)
- let x=a.slice(i,m+1),y=a.slice(m+1,j+1),r=[]
- while(x.length&&y.length){
- let u=x[0],v=y[0];count++;r.push(u<=v?x.shift():y.shift())
- step(`合并 [${i}, ${j}] · 第 ${count} 次比较`,`${u} ${u<=v?'≤':'>'} ${v}，从${u<=v?'左':'右'}段取 ${r.at(-1)}。`,pair(note('左段剩余')+cells(x,[0]),note('右段剩余')+cells(y,[0]))+note('已输出')+cells(r,[r.length-1]),`段首 ${u} 和 ${v}，输出哪个数？`,r.at(-1))}
- a.splice(i,range.length,...r,...x,...y)
- step('接上剩余元素',`剩余 [${[...x,...y]}] 直接追加，无需再比较。`,cells(a,range))}
- merge(0,N-1);step('合并完成',`升序 [${a}]，共比较 ${count} 次。`,cells(a,[],[],indices(N)))
+ return mergeCourse(a)
  }else{
- let k=id===3?one(b,1,N):0,done=[],log=[]
- const view=(i,j,v)=>note(`暂存主元 ${v}　·　i = ${i}　 j = ${j} ${k?'　·　目标排名 '+k:''}`)+cells(a,[i,j],a.map((_,n)=>n==i&&n==j?'i = j':n==i?'i':n==j?'j':''),done)+note(log.slice(-3).join('　/　'))
+ let k=id===3?one(b,1,N):0,done=[],log=[],range=[0,N-1],start=a.slice()
+ const view=(i,j,v)=>note('划分前 · 当前区间 '+range.join('–'))+cells(start,indices(N).filter(k=>k>=range[0]&&k<=range[1]),[],done)+note(v==='完成'?'最终排序':`暂存主元 ${v}　·　i = ${i}　 j = ${j} ${k?'　·　目标排名 '+k:''}`)+cells(a,v==='完成'?[]:[i,j],a.map((_,n)=>v==='完成'?'':n==i&&n==j?'i = j':n==i?'i':n==j?'j':''),v==='完成'?indices(N):done)+note(log.slice(-3).join('　/　'))
  function partition(l,r){
  if(l>r)return
- let i=l,j=r,v=a[l];a[l]=null
+ range=[l,r];start=a.slice();let i=l,j=r,v=a[l];a[l]=null
  step(`取出主元 ${v}`,`当前下标 [${l}, ${r}]。左侧留下空位，先从右侧找小数。`,view(i,j,v))
  while(i<j){
  while(i<j&&a[j]>=v){let x=a[j--];step('右指针左移',`${x} ≥ ${v}，跳过它。`,view(i,j,v))}
@@ -52,19 +41,19 @@ function solve(id,raw){
  a[i]=v;done.push(i);let rank=i-l+1;log.push(`${v} 归位于 ${i}`)
  step('主元归位',`两指针相遇，填回 ${v}。区间内排名为 ${rank}。`,view(i,i,v),'主元在当前区间排第几？',rank)
  if(k){
- if(rank==k){step('找到目标',`原数组第 ${b[0]} 小的数为 ${v}。`,cells(a,[i]));return}
+ if(rank==k){step('找到目标',`原数组第 ${b[0]} 小的数为 ${v}。`,view(i,i,v));return}
  let right=k>rank;if(right)k-=rank
- step(right?'舍掉左侧和主元':'舍掉右侧和主元',`保留${right?'右':'左'}段，在这段内找第 ${k} 小。`,cells(a,indices(N).filter(n=>right?n>i&&n<=r:n<i&&n>=l)),'新区间中找第几小？',k)
+ step(right?'舍掉左侧和主元':'舍掉右侧和主元',`保留${right?'右':'左'}段，在这段内找第 ${k} 小。`,view(i,i,v),'新区间中找第几小？',k)
  partition(right?i+1:l,right?r:i-1)
  }else{if(i>l+1)partition(l,i-1);if(r>i+1)partition(i+1,r)}
  }
- partition(0,N-1);if(!k)step('排序完成',`升序 [${a}]。单个元素不用再划分。`,cells(a,[],[],indices(N)))
+ partition(0,N-1);if(!k)step('排序完成',`升序 [${a}]。单个元素不用再划分。`,view(0,0,'完成'))
  }
  }else if(id===4){
  valid(a,4,4,-99,99);valid(b,4,4,-99,99)
  let [u,v,x,y]=a,[e,f,g,h]=b,ms=[],cs=[]
  const mat=z=>table([z.slice(0,2),z.slice(2,4)])
- const show=()=>pair(note('A')+mat(a),note('B')+mat(b))+note('七个中间积')+cells(ms, [ms.length-1],ms.map((_,i)=>'M'+(i+1)))+note('结果矩阵 C')+mat(indices(4).map(i=>cs[i]))
+ const show=()=>pair(note('A')+mat(a),note('B')+mat(b))+note('七个中间积')+cells(indices(7).map(i=>ms[i]??'·'), [ms.length-1],indices(7).map(i=>'M'+(i+1)))+note('结果矩阵 C')+mat(indices(4).map(i=>cs[i]))
  step('确定四块的记号','A 按行是 a,b,c,d。B 按行是 e,f,g,h。',show())
  let m=[(u+y)*(e+h),(x+y)*e,u*(f-h),y*(g-e),(u+v)*h,(x-u)*(e+f),(v-y)*(g+h)]
  ;['(a+d)(e+h)','(c+d)e','a(f−h)','d(g−e)','(a+b)h','(c−a)(e+f)','(b−d)(g+h)'].forEach((z,i)=>{ms.push(m[i]);step('计算 M'+(i+1),`${z} = ${z.replace(/[a-h]/g,ch=>'['+[...a,...b][ch.charCodeAt(0)-97]+']')} = ${m[i]}`,show(),`${z} 的结果？`,m[i])})
@@ -93,10 +82,12 @@ function solve(id,raw){
  }else if([6,7,8,16,19].includes(id))graphs(id,parts,step)
  else if(id===9){
  check(/^\d{2,16}$/.test(parts[0]));let arr=[...parts[0]],k=one(b,1,arr.length-1)
- step('保留原顺序',`要删 ${k} 位，从左边第一处下降开始。`,cells(arr))
+ let original=arr.slice(),ix=indices(arr.length)
+ const digits=(h=-1)=>note('原数 · 删除位置保留在上方')+cells(original,[],original.map((_,i)=>ix.includes(i)?'':'×'),indices(original.length).filter(i=>!ix.includes(i)))+note('当前数字')+cells(arr,[h])
+ step('保留原顺序',`要删 ${k} 位，从左边第一处下降开始。`,digits())
  while(k--){let i=0;while(i+1<arr.length&&arr[i]<=arr[i+1])i++
- step(`删除位置 ${i}`,i===arr.length-1?'没有下降，删末位。':`${arr[i]} > ${arr[i+1]}，删除 ${arr[i]}。`,cells(arr,[i]),'下一个删除的下标（从 0 起）？',i);arr.splice(i,1)}
- step('删除完成',`剩余 ${arr.join('')}。`,cells(arr))
+ step(`删除位置 ${i}`,i===arr.length-1?'没有下降，删末位。':`${arr[i]} > ${arr[i+1]}，删除 ${arr[i]}。`,digits(i),'下一个删除的下标（从 0 起）？',i);ix.splice(i,1);arr.splice(i,1)}
+ step('删除完成',`剩余 ${arr.join('')}。`,digits())
  }else if(id===10){
  valid(a,12);valid(b,N,N);let o=indices(N).sort((i,j)=>b[j]-b[i]),slots=Array(Math.min(N,Math.max(...a))).fill('—'),s=0
  const show=()=>table([['任务',...o],['时限',...o.map(i=>a[i])],['收益',...o.map(i=>b[i])]])+note('时间槽 · 从 1 开始')+table([['时间',...slots.map((_,i)=>i+1)],['任务',...slots]])
@@ -127,14 +118,20 @@ function solve(id,raw){
  step('还原括号',`${rec(0,n-1)}，最少 ${D[0][n-1]} 次数乘。`,draw(0,n-1,K[0][n-1]-1))
  }else if(id===14){
  valid(a,10);valid(b,N,N);let l=0,r=N-1,slots=Array(N).fill('·'),times=[[],[]],x=0,y=0
- let show=i=>table([['任务',...indices(N)],['a',...a],['b',...b]],[`1,${i+1}`,`2,${i+1}`])+note('调度顺序')+cells(slots)+times.map((row,n)=>`<div class="track">M${n+1}${row.map(([j,s,e])=>`<span style="left:${10+s*89/y}%;width:${(e-s)*89/y}%">${j}</span>`).join('')}</div>`).join('')+table([['作业',...times[0].map(t=>t[0])],...times.map((row,n)=>['M'+(n+1)+' 完工',...row.map(t=>t[2])])])
+ const sorted=indices(N).sort((i,j)=>Math.min(a[i],b[i])-Math.min(a[j],b[j]))
+ let temp=indices(N),left=0,right=N-1
+ for(let i of sorted)temp[a[i]<b[i]?left++:right--]=i
+ let endA=0,endB=0
+ for(let i of temp){endA+=a[i];endB=Math.max(endA,endB)+b[i]}
+ let show=i=>table([['任务',...indices(N)],['a',...a],['b',...b]],[`1,${i+1}`,`2,${i+1}`])+note('调度顺序')+cells(slots)+times.map((row,n)=>`<div class="track">M${n+1}${row.map(([j,s,e])=>`<span style="left:${10+s*89/endB}%;width:${(e-s)*89/endB}%">${j}</span>`).join('')}</div>`).join('')+table([['作业',...slots],...times.map((row,n)=>['M'+(n+1)+' 完工',...indices(N).map(i=>row[i]?.[2])])])
  step('找最短工时','相同时先看编号较小的任务。',show(-1))
- for(let i of indices(N).sort((i,j)=>Math.min(a[i],b[i])-Math.min(a[j],b[j]))){
+ for(let i of sorted){
  let left=a[i]<b[i];slots[left?l++:r--]=i;step('安排任务 '+i,`最小工时 ${Math.min(a[i],b[i])}，放${left?'左':'右'}端。`,show(i),'本轮按最短工时挑哪个任务？',i)}
  for(let i of slots){times[0].push([i,x,x+a[i]]);x+=a[i];let start=Math.max(x,y);times[1].push([i,start,start+b[i]]);let old=y;y=start+b[i]
  step('加工任务 '+i,`第二台完工 = max(${x}, ${old}) + ${b[i]} = ${y}。`,show(i),`这项在第二台何时完工？`,y)}
  step('调度完成',`顺序 [${slots}]，最短完成时间 ${y}。`,show(-1))
  }else colorSearch(null,one(a,4,7),step)
+ layoutTree(F)
  return F
 }
 
@@ -187,16 +184,6 @@ function graphs(id,parts,step){
  step('生成树完成',`选入 ${N-1} 条边，总权值 ${cost}。`,show())
  }
 }
-function tree(nodes,current){
- let path=[],u=current
- while(u){path.unshift(u);u=u.parent}
- let keep=new Set([...nodes.slice(-10),...path]);let visible=nodes.length<=32?nodes:nodes.filter(n=>keep.has(n)&&(!n.parent||path.includes(n.parent)))
- let ys={},xs={},next=0
- function pos(n,level){let ch=visible.filter(a=>a.parent===n);ys[n.i]=level*62+23;let xx=ch.map(c=>pos(c,level+1));return xs[n.i]=xx.length?(xx[0]+xx.at(-1))/2:next++*84+43}
- pos(nodes[0],0)
- let width=next*84+2,height=Math.max(...Object.values(ys))+32
- return `<div class="wrap"><svg class="tree" style="width:${width}px" viewBox="0 0 ${width} ${height}" text-anchor="middle" font-size="12">`+visible.map(n=>n.parent?`<path d="M${xs[n.parent.i]} ${ys[n.parent.i]} L${xs[n.i]} ${ys[n.i]}" fill="none" stroke="#92a4be" stroke-width="2"/>`:'').join('')+visible.map(n=>`<g class="${n===current?'now':''}" transform="translate(${xs[n.i]},${ys[n.i]})"><rect x="-39" y="-20" width="78" height="40" rx="8" fill="${n.bad?'#ffded5':n===current?'#ffe0ad':path.includes(n)?'#b8efe0':'#e7eef8'}"/><text y="-3">${n.no??n.i} · ${n.label}</text><text y="13">${n.bad?'× ':''}${n.info||''}</text></g>`).join('')+'</svg></div>'+note(`${nodes.length<=32?'已生成的搜索树':'当前路径与近邻分枝'} · 累计 ${nodes.length} 个结点　× 剪枝`)
-}
 function colorSearch(M,n,step){
  let size=M?M.length:n,nodes=[{i:1,label:'根',info:'∅'}],arr=[],ans=null
  let show=node=>pair(M?network(M,[],[],[arr.length-1],indices(size).map(i=>arr[i])):`<div class="board" style="--n:${n}">${indices(n*n).map(i=>`<b class="${(Math.floor(i/n)+i%n)%2?'dark':''} ${node.bad&&Math.floor(i/n)==arr.length-1?'bad':''}">${arr[Math.floor(i/n)]==i%n?'♛':''}</b>`).join('')}</div>`,tree(nodes,node))+note('当前序列　['+arr+']')
@@ -244,7 +231,7 @@ function bagSearch(id,a,b,C,o,items,step){
  for(let bit of [1,0]){let z=make(p,bit);if(dfs)expand(z);else if(!z.bad&&z.bits.length<o.length)Q.push(z)}
  }
  let root=make(null,0);expand(root)
- while(Q.length){Q.sort((a,b)=>b.ub-a.ub);let p=Q.shift();if(p.ub>best){step('选择最大上界',`扩展结点 ${p.i}，UB = ${fmt(p.ub)}。`,tree(nodes,p)+note('其余活结点 '+Q.map(n=>n.i).join('、')));expand(p)}}
+ while(Q.length){Q.sort((a,b)=>b.ub-a.ub);let p=Q.shift();if(p.ub>best){step('选择最大上界',`扩展结点 ${p.i}，UB = ${fmt(p.ub)}。`,items(-1)+tree(nodes,p)+note('其余活结点 '+Q.map(n=>n.i).join('、')));expand(p)}}
  let x=a.map((_,i)=>res[o.indexOf(i)])
  step('还原原顺序',`最优解 [${x}]，最大价值 ${best}。`,items(-1)+tree(nodes,root)+note('树内数值为 LB / UB，编号按生成顺序。'))
 }
@@ -268,8 +255,8 @@ function tsp(M,step){
  visit(null,0)
  while(q.length){
  q.sort((a,b)=>a.lb-b.lb);let z=q.shift()
- if(z.lb>=best){z.bad=true;step('剪去活结点',`下界 ${z.lb} ≥ ${best}，无法改善回路。`,tree(nodes,z));continue}
- if(z.parent)step('先扩展最小下界',`结点 ${z.i} 的下界 ${z.lb} 最小。`,tree(nodes,z)+note('其余活结点 '+q.map(a=>a.i+': '+a.lb).join('　')))
+ if(z.lb>=best){z.bad=true;step('剪去活结点',`下界 ${z.lb} ≥ ${best}，无法改善回路。`,pair(mat(z.A),tree(nodes,z)));continue}
+ if(z.parent)step('先扩展最小下界',`结点 ${z.i} 的下界 ${z.lb} 最小。其余活结点 ${q.map(a=>a.i+'（'+a.lb+'）').join('、')||'无'}。`,pair(mat(z.A),tree(nodes,z)))
  for(let j of idx)if(!z.seq.includes(j))visit(z,j)
  }
  step('回到起点',`最短回路 ${path.join(' → ')}，长度 ${best}。`,pair(mat(M),tree(nodes,nodes.at(-1))))
