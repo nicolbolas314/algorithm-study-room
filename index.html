@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算法设计与分析 · 交互课堂</title><link rel="stylesheet" href="style.css"></head>
+<body><aside id="side"><div class="brand"><div><b>∑</b> ALGO　/　STUDY ROOM</div><h2>算法设计与分析</h2><div class="meter"><i id="meter"></i></div><small id="stats"></small></div><div id="menu"></div></aside>
+<main><div class="mobile"><select id="jump" aria-label="切换课程"></select><span id="count"></span></div>
+<header><div class="kicker" id="eyebrow"></div><h1 id="title"></h1><p id="goal"></p><nav><a href="#lab">01　交互演示</a><a href="#learn">02　原理与写法</a><a href="#quiz">03　随堂练习</a><a href="#reader">04　课件原图</a></nav></header>
+<section id="lab"><div class="row top"><h2>动手推演</h2><div class="tabs"><button id="demo">看演示</button><button id="exercise">我来做</button></div></div>
+<details id="settings"><summary id="summary"></summary><div class="pad"><label for="input" id="tip"></label><textarea id="input" rows="2" spellcheck="false"></textarea><div class="row"><button class="primary" id="apply">应用数据</button><button id="restore">恢复示例</button><button id="extra">换一道题</button></div><div id="err" role="alert"></div></div></details>
+<div class="labview">
+<div id="scene"></div>
+<div class="explain"><div id="stepLabel"></div><div><strong id="action"></strong><div id="why"></div></div></div>
+<form id="task" hidden><label id="ask" for="answer"></label><div class="row"><input id="answer" autocomplete="off" placeholder="输入答案"><button class="primary">检查并继续</button><button type="button" id="hint">看这一步</button></div><div id="feedback" role="status"></div></form>
+<div id="controls"><input type="range" id="pos" aria-label="演示进度" min="0" step="1"><div class="row"><button id="reset" title="回到起点">重置</button><button id="back">上一步</button><button class="primary" id="play">播放</button><button id="forward">下一步</button><select id="speed" aria-label="播放速度"><option value="3000">0.5×</option><option value="1500" selected>1×</option><option value="750">2×</option><option value="375">4×</option></select><span id="keytip">← → 逐步　空格 播放</span></div></div>
+</div><div class="foot" id="sceneHelp"></div></section>
+<section id="learn"><h2>原理与写法</h2><div id="theory"></div><details><summary>查看本次输入的完整计算过程</summary><div id="record"></div></details></section>
+<section id="quiz"><div class="row top"><h2>随堂练习</h2><span id="score"></span></div><div id="qs"></div></section>
+<section id="reader"><details id="book"><summary id="source"></summary><p id="sourceNote"></p><div id="importer"><label for="local">载入本地完整版 HTML 或本章 PDF</label><input id="local" type="file" accept=".html,.pdf"><small id="fileStatus"></small></div><div id="pages"></div></details></section>
+<footer><button id="prev"></button><button id="next" class="primary"></button></footer><p class="end">阅读位置、演示数据和练习成绩仅保存在当前浏览器。<button id="clear">清空记录</button></p></main>
+<dialog id="zoom"><button id="exit">关闭 ×</button><img id="large" alt="放大课件"></dialog>
+<script id="slides" type="application/json">{}</script>
+<script src="lessons.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
