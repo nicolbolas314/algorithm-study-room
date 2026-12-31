@@ -67,8 +67,8 @@ function solve(id,raw){
  const show=()=>pair(note('A')+mat(a),note('B')+mat(b))+note('七个中间积')+cells(ms, [ms.length-1],ms.map((_,i)=>'M'+(i+1)))+note('结果矩阵 C')+mat(indices(4).map(i=>cs[i]))
  step('确定四块的记号','A 按行是 a,b,c,d。B 按行是 e,f,g,h。',show())
  let m=[(u+y)*(e+h),(x+y)*e,u*(f-h),y*(g-e),(u+v)*h,(x-u)*(e+f),(v-y)*(g+h)]
- ;['(a+d)(e+h)','(c+d)e','a(f−h)','d(g−e)','(a+b)h','(c−a)(e+f)','(b−d)(g+h)'].forEach((z,i)=>{ms.push(m[i]);step('计算 M'+(i+1),`${z} = ${m[i]}`,show(),`${z} 的结果？`,m[i])})
- ;['M1 + M4 − M5 + M7','M3 + M5','M2 + M4','M1 − M2 + M3 + M6'].forEach((s,i)=>{let n=[u*e+v*g,u*f+v*h,x*e+y*g,x*f+y*h][i];cs.push(n);step('组合 C'+[11,12,21,22][i],`${s} = ${n}`,show(),`${s} 等于多少？`,n)})
+ ;['(a+d)(e+h)','(c+d)e','a(f−h)','d(g−e)','(a+b)h','(c−a)(e+f)','(b−d)(g+h)'].forEach((z,i)=>{ms.push(m[i]);step('计算 M'+(i+1),`${z} = ${z.replace(/[a-h]/g,ch=>'['+[...a,...b][ch.charCodeAt(0)-97]+']')} = ${m[i]}`,show(),`${z} 的结果？`,m[i])})
+ ;['M1 + M4 − M5 + M7','M3 + M5','M2 + M4','M1 − M2 + M3 + M6'].forEach((s,i)=>{let n=[m[0]+m[3]-m[4]+m[6],m[2]+m[4],m[1]+m[3],m[0]-m[1]+m[2]+m[5]][i];cs.push(n);step('组合 C'+[11,12,21,22][i],`${s} = ${n}`,show(),`${s} 等于多少？`,n)})
  }else if([5,11,17,18].includes(id)){
  valid(a,id===11?10:id===5?12:7);valid(b,N,N);let cap=one(c,1,id===11?60:9999)
  let order=indices(N).sort((i,j)=>b[j]/a[j]-b[i]/a[i])
@@ -88,7 +88,7 @@ function solve(id,raw){
  step(`前 ${i} 件 · 容量 ${j}`,`本件重 ${w}，价值 ${v}。`+(w>j?`放不下，沿用 ${skip}。`:`max(${skip}, ${D[i-1][j-w]} + ${v}) = ${r}。`),draw(i,j,w>j?[j]:[j,j-w]),`F[${i},${j}] 应填多少？`,r)}
  let j=cap,S=[]
  for(let i=N;i;i--){let take=D[i][j]!==D[i-1][j];if(take)S.unshift(i);step('从表底反推',`第 ${i} 件${take?'选取':'不取'}，剩余容量 ${take?j-a[i-1]:j}。`,draw(i,j,[j]));if(take)j-=a[i-1]}
- step('最优方案',`选第 ${S.join('、')||'零'} 件，最大价值 ${D[N][cap]}。`,draw(N,cap))
+ step('最优方案',`选${S.length?'第 '+S.join('、')+' 件':'空集'}，最大价值 ${D[N][cap]}。`,draw(N,cap))
  }else bagSearch(id,a,b,cap,order,items,step)
  }else if([6,7,8,16,19].includes(id))graphs(id,parts,step)
  else if(id===9){
@@ -130,7 +130,7 @@ function solve(id,raw){
  let show=i=>table([['任务',...indices(N)],['a',...a],['b',...b]],[`1,${i+1}`,`2,${i+1}`])+note('调度顺序')+cells(slots)+times.map((row,n)=>`<div class="track">M${n+1}${row.map(([j,s,e])=>`<span style="left:${10+s*89/y}%;width:${(e-s)*89/y}%">${j}</span>`).join('')}</div>`).join('')+table([['作业',...times[0].map(t=>t[0])],...times.map((row,n)=>['M'+(n+1)+' 完工',...row.map(t=>t[2])])])
  step('找最短工时','相同时先看编号较小的任务。',show(-1))
  for(let i of indices(N).sort((i,j)=>Math.min(a[i],b[i])-Math.min(a[j],b[j]))){
- let left=a[i]<b[i];slots[left?l++:r--]=i;step('安排任务 '+i,`最小工时 ${Math.min(a[i],b[i])}，放${left?'左':'右'}端。`,show(i),'本轮安排的任务编号？',i)}
+ let left=a[i]<b[i];slots[left?l++:r--]=i;step('安排任务 '+i,`最小工时 ${Math.min(a[i],b[i])}，放${left?'左':'右'}端。`,show(i),'本轮按最短工时挑哪个任务？',i)}
  for(let i of slots){times[0].push([i,x,x+a[i]]);x+=a[i];let start=Math.max(x,y);times[1].push([i,start,start+b[i]]);let old=y;y=start+b[i]
  step('加工任务 '+i,`第二台完工 = max(${x}, ${old}) + ${b[i]} = ${y}。`,show(i),`这项在第二台何时完工？`,y)}
  step('调度完成',`顺序 [${slots}]，最短完成时间 ${y}。`,show(-1))
@@ -190,12 +190,12 @@ function graphs(id,parts,step){
 function tree(nodes,current){
  let path=[],u=current
  while(u){path.unshift(u);u=u.parent}
- let keep=new Set([...nodes.slice(-10),...path]);let visible=nodes.filter(n=>keep.has(n)&&(!n.parent||path.includes(n.parent)))
+ let keep=new Set([...nodes.slice(-10),...path]);let visible=nodes.length<=32?nodes:nodes.filter(n=>keep.has(n)&&(!n.parent||path.includes(n.parent)))
  let ys={},xs={},next=0
  function pos(n,level){let ch=visible.filter(a=>a.parent===n);ys[n.i]=level*62+23;let xx=ch.map(c=>pos(c,level+1));return xs[n.i]=xx.length?(xx[0]+xx.at(-1))/2:next++*84+43}
  pos(nodes[0],0)
  let width=next*84+2,height=Math.max(...Object.values(ys))+32
- return `<div class="wrap"><svg class="tree" style="width:${width}px" viewBox="0 0 ${width} ${height}" text-anchor="middle" font-size="12">`+visible.map(n=>n.parent?`<path d="M${xs[n.parent.i]} ${ys[n.parent.i]} L${xs[n.i]} ${ys[n.i]}" fill="none" stroke="#92a4be" stroke-width="2"/>`:'').join('')+visible.map(n=>`<g transform="translate(${xs[n.i]},${ys[n.i]})"><rect x="-39" y="-20" width="78" height="40" rx="8" fill="${n.bad?'#ffded5':n===current?'#ffe0ad':path.includes(n)?'#b8efe0':'#e7eef8'}"/><text y="-3">${n.i} · ${n.label}</text><text y="13">${n.bad?'× ':''}${n.info||''}</text></g>`).join('')+'</svg></div>'+note(`当前路径与近邻分枝 · 累计 ${nodes.length} 个结点　× 剪枝`)
+ return `<div class="wrap"><svg class="tree" style="width:${width}px" viewBox="0 0 ${width} ${height}" text-anchor="middle" font-size="12">`+visible.map(n=>n.parent?`<path d="M${xs[n.parent.i]} ${ys[n.parent.i]} L${xs[n.i]} ${ys[n.i]}" fill="none" stroke="#92a4be" stroke-width="2"/>`:'').join('')+visible.map(n=>`<g class="${n===current?'now':''}" transform="translate(${xs[n.i]},${ys[n.i]})"><rect x="-39" y="-20" width="78" height="40" rx="8" fill="${n.bad?'#ffded5':n===current?'#ffe0ad':path.includes(n)?'#b8efe0':'#e7eef8'}"/><text y="-3">${n.no??n.i} · ${n.label}</text><text y="13">${n.bad?'× ':''}${n.info||''}</text></g>`).join('')+'</svg></div>'+note(`${nodes.length<=32?'已生成的搜索树':'当前路径与近邻分枝'} · 累计 ${nodes.length} 个结点　× 剪枝`)
 }
 function colorSearch(M,n,step){
  let size=M?M.length:n,nodes=[{i:1,label:'根',info:'∅'}],arr=[],ans=null
@@ -206,7 +206,13 @@ function colorSearch(M,n,step){
  for(let j of indices(n)){
  let v=M?j+1:j;if(!M&&arr.includes(v))continue
  let k=arr.findIndex((u,x)=>M?M[i][x]&&v===u:Math.abs(u-v)===i-x)
- let node={i:nodes.length+1,parent:p,label:M?letter(i)+'='+v:'列'+v,bad:k>=0,info:k>=0?'冲突':i+1===size?'首解':'保留'}
+ let no
+ if(!M){
+ let free=indices(n).filter(u=>!arr.includes(u)),depth=free.length-1,sizeOfBranch=1
+ for(let k=1;k<=depth;k++)sizeOfBranch=1+k*sizeOfBranch
+ no=(p.no??1)+1+free.indexOf(v)*sizeOfBranch
+ }
+ let node={i:nodes.length+1,no,parent:p,label:M?letter(i)+'='+v:'列'+v,bad:k>=0,info:k>=0?'冲突':i+1===size?'首解':'保留'}
  nodes.push(node);arr.push(v)
  step(node.label,k>=0?M?`与邻点 ${letter(k)} 同色，剪枝。`:`与第 ${k} 行同一斜线，剪枝。`:'通过检查，保留当前选择。',show(node),`试${node.label}，可保留填 1，冲突填 0`,+(k<0))
  if(k<0){if(i+1===size){ans=[...arr];return node}let found=dfs(node);if(found)return found}
