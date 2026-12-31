@@ -17,6 +17,12 @@
 
 两份讲义均可直接打开。新课使用 F 编号，原 P01–P20 链接保持不变。
 
+## 章末总结
+
+每章末尾对比时间复杂度、适用条件和考场选法。点击方法名称可回看演示，展开自测题可核对理由。
+
+[算法基础](https://nicolbolas314.github.io/algorithm-study-room/#r1) · [复杂度分析](https://nicolbolas314.github.io/algorithm-study-room/#r2) · [分治](https://nicolbolas314.github.io/algorithm-study-room/#r3) · [贪心](https://nicolbolas314.github.io/algorithm-study-room/#r4) · [动态规划](https://nicolbolas314.github.io/algorithm-study-room/#r5) · [回溯](https://nicolbolas314.github.io/algorithm-study-room/#r6) · [分枝限界](https://nicolbolas314.github.io/algorithm-study-room/#r7)
+
 ## 连续推演
 
 [归并排序全图](https://nicolbolas314.github.io/algorithm-study-room/#p2) 先逐层拆分，再逐层归并。点击阶段或数字可回到对应步骤。练习模式隐藏后续结果。搜索树沿用固定的结点位置，点已出现的结点可回到生成时刻。其他课程的连续步骤列表可直接回看过程。

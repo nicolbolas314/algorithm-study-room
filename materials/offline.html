@@ -155,10 +155,27 @@ main>[hidden]{display:none!important}
 .paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .paths a{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
 @media(max-width:720px){#chapter ol{flex-direction:column;gap:5px}#chapter li{padding:8px}#chapter h2{font-size:19px}main footer{flex-wrap:wrap}}
+
+#toReview{margin-left:22px;font-size:14px}
+.review tbody tr td{background:transparent;border-width:0 0 1px;border-radius:0;font-weight:400;color:inherit}
+.review table{white-space:normal;width:100%;table-layout:fixed;border-collapse:collapse;margin:20px 0 12px;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.review th,.review td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.review thead{background:#e5f4ef;color:#13574d}
+.review th:first-child{width:19%}.review th:last-child{width:33%}
+.review tbody tr:nth-child(even){background:#f7fafb}
+.review .notation{font-size:14px;color:#50657a}
+.checks details{margin:14px 0}.checks details p{padding:0 15px 15px}
+@media(max-width:1060px){
+.review table,.review tbody,.review tr,.review th,.review td{display:block}
+.review thead{display:none}.review tr{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
+.review th:first-child{width:100%;background:#e5f4ef}
+.review td{border:none;display:grid;grid-template-columns:5.5em 1fr;padding:8px 10px}
+.review td:before{content:attr(data-label);color:#50657a;font-size:14px}
+}
 </style></head>
 <body><aside id="side"><div class="brand"><div><b>∑</b> ALGO　/　STUDY ROOM</div><h2>算法设计与分析</h2><div class="meter"><i id="meter"></i></div><small id="stats"></small></div><div id="menu"></div></aside>
 <main><div class="mobile"><select id="jump" aria-label="切换课程"></select><span id="count"></span></div>
-<div id="chapter" hidden></div><header><a id="toChapter"></a><div class="kicker" id="eyebrow"></div><h1 id="title"></h1><details id="guide" open><summary>课件导读</summary><p id="overview"></p><p id="goal"></p></details><nav><a href="#lab">01　交互演示</a><a href="#learn">02　原理与写法</a><a href="#quiz">03　随堂练习</a><a href="#reader">04　课件原图</a></nav></header>
+<div id="chapter" hidden></div><header><a id="toChapter"></a><a id="toReview">章末总结 →</a><div class="kicker" id="eyebrow"></div><h1 id="title"></h1><details id="guide" open><summary>课件导读</summary><p id="overview"></p><p id="goal"></p></details><nav><a href="#lab">01　交互演示</a><a href="#learn">02　原理与写法</a><a href="#quiz">03　随堂练习</a><a href="#reader">04　课件原图</a></nav></header>
 <section id="lab"><div class="row top"><h2>动手推演</h2><div class="tabs"><button id="demo">看演示</button><button id="exercise">我来做</button></div></div>
 <details id="settings"><summary id="summary"></summary><div class="pad"><label for="input" id="tip"></label><textarea id="input" rows="2" spellcheck="false"></textarea><div class="row"><button class="primary" id="apply">应用数据</button><button id="restore">恢复示例</button><button id="extra">换一道题</button></div><div id="err" role="alert"></div></div></details>
 <div class="labview">
@@ -989,7 +1006,7 @@ try{S=JSON.parse(localStorage.getItem(key))||{}}catch{}
 S.labs??={}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch{}}
 const tag=i=>(i>=baseStart?'F':'P')+String((i>=baseStart?i-baseStart:i)+1).padStart(2,'0')
-const parseRoute=()=>{let c=location.hash.match(/^#c([1-7])$/i);if(c)return chapterId(c[1]);let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
+const parseRoute=()=>{let r=location.hash.match(/^#r([1-7])$/i);if(r)return reviewId(r[1]);let c=location.hash.match(/^#c([1-7])$/i);if(c)return chapterId(c[1]);let m=location.hash.match(/^#([fp])(\d+)$/i);if(!m)return -1
  let x=Number(m[2])-1,isF=m[1].toLowerCase()==='f'
  return x>=0&&x<(isF?basics.length:baseStart)?(isF?baseStart:0)+x:-1}
 const introductions=[
@@ -1003,8 +1020,102 @@ const introductions=[
 ]
 const chapterId=c=>lessons.length+Number(c)-1
 const byChapter=c=>route.filter(i=>Number(lessons[i].ch)===c)
-const order=chapters.flatMap((_,j)=>[chapterId(j+1),...byChapter(j+1)])
-const pageName=i=>lessons[i]?.title||chapters[i-lessons.length]+'总览'
+const reviews=[
+[
+'先看题目要交什么。写算法要给出明确步骤，建模要列变量、约束和目标，问最少称几次则要先确定一次称量能排除哪些可能。',
+'本章各行以课堂例题为准。n 表示元素数、物品数或待称物品数。',
+[
+['顺序求最大值','Θ(n)，比较 n−1 次','非空序列，只需要最大值','要求说明算法特性时，写清初值、更新条件和停止条件。'],
+['枚举取舍方案','Θ(n·2ⁿ)，逐方案重新求和','每件选或不选，规模小','要求列出所有方案时，先写 0/1 向量，再排除超重组合。'],
+['次品称量','O(log n) 次称量','有一件次品，每轮能排除固定比例的可能','偏重偏轻未知时，分别记录两种可能，再按天平结果排除。']
+],
+['输入全为负数，求最大值时能把初值写成 0 吗？','不能。用第一个元素初始化，再比较余下 n−1 个。0 可能根本不在序列里。'],
+['找到了一个装得下的背包方案，可以停吗？','只求可行解就可以。若求最大价值，还要比较其他方案，或证明它们都不可能更好。']
+],[
+'先看表达形式。循环数执行次数，递归写递推式，要求证明渐近关系就找常数和起点。',
+'本章比较分析方法。时间一栏给出例题结论，O、Ω、Θ 分别表示渐近上界、下界和紧确界。',
+[
+['顺序查找','最好 Θ(1)，最坏 Θ(n)','无序表逐项比较','已知成功率 p 且成功位置等可能，用 p(n+1)/2 + (1−p)n 算平均次数。'],
+['循环计数','下三角 Θ(n²)','内层次数随外层变化','内层走 1 到 i，就写 1 + 2 + … + n，不能直接当成 n² 次。'],
+['渐近界证明','3n²+5n+2 ∈ Θ(n²)','要证明同阶或给出上下界','n ≥ 1 时，原式在 3n² 与 10n² 之间。写出两个常数和起点。'],
+['增长率比较','Θ(n²) 的典型模型 T(n)=n²','比较规模变化的影响','看到规模翻倍，求 T(2n)/T(n)。平方模型得 4，线性模型得 2。'],
+['展开与替换','T(n−1)+n² → Θ(n³)','规模每次减一，或能逐层求和','先展开到边界，累加平方项。题目要验证猜想时用归纳法。'],
+['主方法','a=bᵈ 时 Θ(nᵈ log n)','T(n)=aT(n/b)+Θ(nᵈ)，a≥1，b>1','比较 a 与 bᵈ。小于时为 Θ(nᵈ)，大于时为 Θ(n^(log_b a))。']
+],
+['T(n)=2T(n/2)+n 和 T(n)=T(n−1)+n 能套同一个公式吗？','前者用主方法，a=b=2，d=1，得 Θ(n log n)。后者逐次减一，累加 1 到 n，得 Θ(n²)。'],
+['两层循环就一定是平方阶吗？','不一定。若外层 n 次，内层每次从 1 倍增到 n，每轮只做常数工作，总时间为 Θ(n log n)。']
+],[
+'先看目标是定位、选出一个排名，还是把所有数排好。再看每次划分后有几个子问题需要继续求解。',
+'n 表示元素个数，矩阵题中表示方阵阶数。平均、期望和最坏情况要分开写。',
+[
+['二分查找','最坏 Θ(log n)','有序数组，可按下标访问','找给定值的位置。比较中点后只保留一边，递推式中 a=1。'],
+['分治求最大值','Θ(n)，比较 n−1 次','只求最大值','两边的冠军都得算，最后再比一次。'],
+['同时求最大最小值','Θ(n)，偶数时 3n/2−2 次','要两个极值且希望少比较','先两两配对，大者争最大，小者争最小。'],
+['归并排序','Θ(n log n)','完整排序，要求稳定或合并有序段','看见逐层合并就从叶子往上写。相等先取左段。'],
+['快速排序','平均 Θ(n log n)，最坏 Θ(n²)','完整排序，题目给主元或左右指针','先划分再排两侧。每次首元都是最小值时会退化。'],
+['快速选择','随机主元期望 Θ(n)，最坏 Θ(n²)','只求第 k 小，无需全排序','主元排第 r。若 k>r，在右段找第 k−r 小。'],
+['Strassen','Θ(n^(log₂7))，约 n²·⁸⁰⁷','两个方阵相乘，可递归分块','题目出现七个乘积或问减少乘法次数，写 7T(n/2)+Θ(n²)。']
+],
+['无序数组里找第 8 小，主元排第 7。下一步排哪边？','用快速选择，只在右边找第 1 小。若要求完整的快速排序结果，左右两边都要处理。'],
+['题目说“每次减半”，能直接写 Θ(log n) 吗？','不能。二分只查一半，每层常数工作。归并两半都要排，每层合并共 Θ(n)，总计 Θ(n log n)。']
+],[
+'图题先圈出目标。求从某点出发的距离看路径总长，求连通全图的最小费用看所选边的总权重。其他题先问局部选择能否安全地保留。',
+'V 是顶点数，E 是边数。n 为物品、数字或作业数，k 为删除位数。复杂度随实现方式变化。',
+[
+['分数背包','排序 O(n log n)，扫描 O(n)','物品可拆分，收益按比例计算','按单位价值降序装。看到整件取舍，先排除这个规则。'],
+['Dijkstra','邻接矩阵 Θ(V²)','边权非负，单源最短路径','从 A 到各点最短，更新时比较 d[u]+w(u,v)。'],
+['Prim','邻接矩阵 O(V²)','连通无向图，逐点扩展一棵树','指定起点，反复挑跨越树内外的最轻边。'],
+['Kruskal','边排序与并查集 O(E log E)','连通无向图，按边合并分量','给出边表或要求按权排序，跳过会成环的边。'],
+['删数','反复扫描最坏 O(kn)，单调栈 O(n)','删除 k 位，其余数字顺序不变','求剩余数最小，删第一处下降的前一位。没有下降就删末位。'],
+['带时限作业','直接寻找空位 O(n²)','每项耗时一单位，有截止时间和收益','最大化按时完成的收益，按收益降序，尽量往后排。']
+],
+['修路让所有村庄连通且总造价最低，用 Dijkstra 吗？','用最小生成树。Prim 和 Kruskal 都能做。若改问从医院到各村的最短距离，非负边权下可用 Dijkstra。'],
+['容量 4，甲重 3 值 6，乙重 4 值 7。总是先拿甲吗？','允许拆分时先拿甲，再拿四分之一件乙。整件时拿乙更好，按单位价值贪心会错。']
+],[
+'先问表格的一个格子代表什么。物品和容量、两个前缀、一段区间分别对应三种状态。两机流水调度单独识别。',
+'C 为整数容量，m、n 为序列长度或相应问题规模。0/1 背包的 nC 依赖容量数值，是伪多项式时间。',
+[
+['0/1 背包','Θ(nC)','每件最多一次，重量为整数，容量适合填表','画物品 × 容量表。选与不选都查上一行。'],
+['最长公共子序列','Θ(mn)','两个序列，允许跳过字符，顺序不变','画前缀表。末尾相同取左上加一，不同取上、左较大值。'],
+['矩阵连乘','Θ(n³)','n 个矩阵次序固定，可改变括号','最少标量乘法次数。按区间长度填表，枚举最后断点。'],
+['两机流水调度','Johnson 排序 O(n log n)，逐轮找最小 O(n²)','每项先过机器一再过机器二，最小化总完工时间','使用 Johnson 规则。最小工时在机器一就靠前排，在机器二就靠后排。']
+],
+['题目都写“矩阵乘法”，怎么区分 Strassen 和矩阵连乘？','两个矩阵要算乘积，指定七次分块乘法就用 Strassen。多个矩阵只求最省运算的括号方案，用区间动态规划。'],
+['两个字符串要找最长连续公共片段，能照搬 LCS 吗？','不能。公共子序列允许跳过字符。连续子串遇到不匹配时，当前公共后缀长度要归零，最后取全表最大值。']
+],[
+'题目要求画状态空间树、按深度优先列尝试顺序或写撤销步骤时，先确定一层决定什么，再写哪些分支可以提前剪掉。',
+'下表给出常用搜索规模和实现条件，忽略画图和输出方案的耗时。完整方案数、实际访问的结点数和运行时间是三个不同的量。',
+[
+['N 皇后','至多 n! 个排列。枚举未用列并常数时间判冲突时 O(n!)','每行每列各放一枚，不能同斜线','一层定一行。列或斜线冲突就剪枝，试完退回上一行。'],
+['图的 m 着色','至多 mⁿ 个方案。每次扫邻接矩阵一行时 O(n·mⁿ)，m≥2','n 个顶点，用 m 种颜色，相邻异色','一层定一个顶点。只检查已经着色的邻居。'],
+['0/1 背包回溯','至多 2ⁿ 个叶子。每结点线性算界时 O(n·2ⁿ)','整件取舍，按深度优先搜索最优值','左取右舍。超重剪枝，乐观上界不超过当前最好值也可剪枝。']
+],
+['4 皇后完整排列有 24 种，能把 24 当成状态树总结点数吗？','不能。若只排除重复列，含根的完整排列树共有 1+4+12+24+24=65 个结点。计算实际比例时还要说明冲突结点是否计入。'],
+['图着色找到一组合法配色后要继续吗？','题目只要一种可行方案就停。若要求所有方案或总数，要退回去继续试其他颜色。']
+],[
+'先分清目标是最大还是最小，再看活结点表按什么顺序取结点。最大化看上界，最小化看下界。题目指定队列规则时遵照题意。',
+'最坏情况按未有效剪枝估算。背包有 n 件物品，旅行商有 n 座城市。时间上界包含算界和维护优先队列的代价。',
+[
+['0/1 背包分枝限界','最多 2ⁿ 个叶子。线性算界、二叉堆时 O(n·2ⁿ)','整件取舍，最大化总价值','优先扩展 UB 最大的活结点。UB ≤ 已知最好可行价值时剪枝。'],
+['旅行商分枝限界','固定起点至多 (n−1)! 条回路。每个子结点做矩阵归约时 O(n²·(n−1)!)','每城访问一次并回到起点，最小化总路程','优先扩展 LB 最小的活结点。LB ≥ 已知最短完整回路长度时剪枝。']
+],
+['同样是 0/1 背包，考场上选哪一章的方法？','要求填容量表就用动态规划，要求深度优先和撤销就用回溯，要求列活结点表、按最大上界扩展就用分枝限界。只给目标时要结合数据规模和题目限制选择。'],
+['旅行商已有长度 42 的回路，活结点下界是 36、42、45。先选谁？','只求一个最优解时，剪掉 42 和 45，先扩展 36。36 只是下界，不能直接写成最终路程。若要求全部并列最优解，要保留等号分支。']
+]]
+function renderReview(c){
+ const [lead,note,rows,...checks]=reviews[c-1],ids=byChapter(c)
+ document.title='第 '+c+' 章 '+chapters[c-1]+' · 章末总结'
+ $('chapter').innerHTML=`<div class="kicker">第 ${c} 章　/　章末总结</div><h1>${chapters[c-1]}</h1>
+ <section class="review"><h2>考试时怎么选？</h2><p>${lead}</p>
+ <table><thead><tr><th>${c<3?'方法与例题':'算法'}</th><th>时间复杂度${c>=6?'与规模':''}</th><th>适用条件</th><th>题目线索与第一步</th></tr></thead>
+ <tbody>${rows.map(([name,...cols],j)=>`<tr><th scope="row"><a href="#${tag(ids[j]).toLowerCase()}">${name} ↗</a></th>${cols.map((x,k)=>`<td data-label="${['时间与规模','适用条件','题目线索'][k]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p class="notation">${note}</p></section><section class="checks"><h2>先判断，再点开核对</h2>
+ ${checks.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+ <a href="#c${c}">← 回看本章总览</a></section>`
+}
+const reviewId=c=>chapterId(c)+chapters.length
+const order=chapters.flatMap((_,j)=>[chapterId(j+1),...byChapter(j+1),reviewId(j+1)])
+const pageName=i=>lessons[i]?.title||chapters[(i-lessons.length)%chapters.length]+(i>=reviewId(1)?'总结':'总览')
 function renderIntro(c){
  const [question,idea,when,steps,example,answer,tip]=introductions[c-1]
  document.title='第 '+c+' 章 '+chapters[c-1]+' · 章节总览'
@@ -1021,6 +1132,7 @@ function update(){
  let n=0
  lessons.forEach((l,i)=>{let b=$('nav'+i),ok=S.labs[i]?.passed;b.classList.toggle('active',i===p);b.querySelector('i').textContent=ok?'✓':'';n+=+!!ok})
  $('meter').style.width=100*n/lessons.length+'%';$('count').textContent=$('stats').textContent=`已通过 ${n} / ${lessons.length}`
+ chapters.forEach((_,j)=>$('nav'+reviewId(j+1)).classList.toggle('active',p===reviewId(j+1)))
  chapters.forEach((_,j)=>$('nav'+chapterId(j+1)).classList.toggle('active',p===chapterId(j+1)))
  if(lessons[p])$('score').textContent=S.labs[p].passed?'已答对 ✓':'待完成'
 }
@@ -1034,14 +1146,16 @@ function go(i){
  document.querySelectorAll('main>header, main>section').forEach(el=>el.hidden=intro)
  $('prev').disabled=!at
  $('prev').textContent=at?'← '+pageName(order[at-1]):'已是开头'
- $('next').textContent=at===order.length-1?'回到第一章':(intro?'开始学习 · ':'')+pageName(order[at+1])+' →'
+ $('next').textContent=at===order.length-1?'回到第一章':(intro&&i<reviewId(1)?'开始学习 · ':'')+pageName(order[at+1])+' →'
  if(intro){
-  const c=i-lessons.length+1
-  renderIntro(c);update();save()
+  const review=i>=reviewId(1),c=(i-lessons.length)%chapters.length+1
+  if(review)renderReview(c);else renderIntro(c)
+  update();save()
   $('nav'+i).scrollIntoView({block:'nearest'});window.scrollTo(0,0)
-  history.replaceState(null,'','#c'+c);return
+  history.replaceState(null,'',review?'#r'+c:'#c'+c);return
  }
  const l=lessons[i],s=S.labs[i]??={}
+ $('toReview').href='#r'+l.ch
  $('toChapter').href='#c'+l.ch;$('toChapter').textContent='← 第 '+l.ch+' 章总览'
  $('jump').value=i;document.title=tag(i)+' '+l.title+' · 算法课堂'
  $('record').parentElement.open=false;$('fileStatus').textContent='';$('title').innerHTML=l.title+'<span>'+l.en+'</span>'
@@ -1178,6 +1292,11 @@ route.forEach((i,idx)=>{
  $('jump').add(new Option('第 '+l.ch+' 章 · '+chapters[l.ch-1]+'总览',id))}
  let b=document.createElement('button');b.id='nav'+i;b.innerHTML=`<span>${tag(i)}</span>${l.title}<i></i>`;b.onclick=()=>go(i);$('menu').append(b)
  $('jump').add(new Option(tag(i)+'  '+l.title,i))
+ if(lessons[route[idx+1]]?.ch!==l.ch){
+  const id=reviewId(l.ch),btn=document.createElement('button')
+  btn.id='nav'+id;btn.innerHTML='<span>≡</span>章末总结';btn.onclick=()=>go(id);$('menu').append(btn)
+  $('jump').add(new Option('第 '+l.ch+' 章 · '+chapters[l.ch-1]+'总结',id))
+ }
 })
 let init=parseRoute()
 go(order.includes(init)?init:order.includes(S.page)?S.page:order[0])
